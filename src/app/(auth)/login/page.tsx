@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { LoginFormPlaceholder } from "./form-placeholder";
+import { redirect } from "next/navigation";
+import { getSessionAdmin } from "@/lib/auth/session";
+import { LoginForm } from "./form";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
-export default function LoginPage() {
-  return <LoginFormPlaceholder />;
+export default async function LoginPage() {
+  const session = await getSessionAdmin();
+  if (session) redirect("/");
+
+  return <LoginForm />;
 }
