@@ -9,6 +9,19 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "2mb",
     },
   },
+  // Belt-and-suspenders: si webpack intenta resolver `crypto` para el
+  // cliente/edge, lo marca como external (no se bundlea). En server-side
+  // Node.js provee el módulo nativamente.
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve = config.resolve ?? {};
+      config.resolve.fallback = {
+        ...(config.resolve.fallback ?? {}),
+        crypto: false,
+      };
+    }
+    return config;
+  },
   async headers() {
     return [
       {
