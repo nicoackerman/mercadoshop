@@ -1,0 +1,48 @@
+# ======================================================
+# MercadoShop Web — Docker Build Context Excludes
+# ======================================================
+
+# Dependencies (se instalan dentro del contenedor)
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build output
+.next
+out
+build
+dist
+
+# Env files (se inyectan via env_file en docker-compose)
+.env
+.env.local
+.env.*.local
+
+# Git
+.git
+.gitignore
+.github
+
+# Docs y readmes (no necesarios en runtime)
+README.md
+docs
+*.md
+
+# IDE
+.vscode
+.idea
+.DS_Store
+
+# Tests y coverage
+coverage
+*.test.*
+*.spec.*
+__tests__
+
+# Volúmenes locales de datos
+.volumes
+mysql_data
+db/*.sql.bak
+
+# Scripts de seed locales (los que el contenedor necesita se copian explícitamente)
+scripts/*.bak

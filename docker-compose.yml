@@ -1,0 +1,108 @@
+# ======================================================
+# MercadoShop Web — Docker Compose
+# ======================================================
+# Perfiles:
+#   --profile local-db  : levanta el MySQL dentro del stack
+#                         (omite si vas a usar una DB externa en LAN/Internet)
+#   --profile tools     : levanta phpMyAdmin para inspección visual
+#
+# Arranque modo local (recomendado dev):
+#   docker compose --profile local-db --profile tools up
+#
+# Arranque modo DB externa (LAN/Internet):
+#   1) Edita .env y cambia DB_HOST a la IP/host externo
+#   2) docker compose up
+# ======================================================
+
+services:
+  # -------------------------------------------------------
+  # Base de datos MySQL (opcional, perfil local-db)
+  # -------------------------------------------------------
+  db:
+    profiles: ["local-db"]
+    image: mysql:8.0
+    container_name: mercadoshop_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    ports:
+      - "3306:3306"
+    networks:
+      - mercadoshop_net
+    healthcheck:
+      test:
+        - "CMD"
+        - "mysqladmin"
+        - "ping"
+        - "-h"
+        - "localhost"
+        - "-u"
+        - "root"
+        - "-p${MYSQL_ROOT_PASSWORD}"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # -------------------------------------------------------
+  # phpMyAdmin (opcional, perfil tools)
+  # -------------------------------------------------------
+  phpmyadmin:
+    profiles: ["tools"]
+    image: phpmyadmin:latest
+    container_name: mercadoshop_pma
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: ${DB_HOST}
+      PMA_PORT: ${DB_PORT}
+      PMA_ARBITRARY: "1"
+      UPLOAD_LIMIT: "300M"
+    ports:
+      - "8080:80"
+    networks:
+      - mercadoshop_net
+
+  # -------------------------------------------------------
+  # Next.js — Panel de Administración
+  # -------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mercadoshop_web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    # NO usamos depends_on a `db` para soportar DB externa.
+    # En modo local-db, el script check-db.js esperará con reintentos.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mercadoshop_net
+
+networks:
+  mercadoshop_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local
