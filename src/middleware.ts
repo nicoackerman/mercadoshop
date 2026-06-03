@@ -2,14 +2,18 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Middleware edge-safe.
+ * Middleware (runtime: nodejs).
  * - Verifica la firma de la cookie de sesión (HMAC-SHA256).
  * - NO consulta la DB (la DB la lee el layout de `(dashboard)` para
  *   enriquecer la sesión con roles y permisos).
  * - Redirige a /login si la cookie falta o la firma es inválida.
  *
- * El secret se inyecta vía variable de entorno pública. Es seguro
- * porque sólo se usa para verificar firmas; NUNCA se filtra al cliente.
+ * El secret se inyecta vía variable de entorno. Es seguro porque
+ * sólo se usa para verificar firmas; NUNCA se filtra al cliente.
+ *
+ * NOTA: usamos runtime `nodejs` (no `edge`) para poder importar
+ * `node:crypto`. Next.js 15 soporta ambos. Si más adelante quieres
+ * edge, refactoriza a Web Crypto API (`crypto.subtle.sign('HMAC', ...)`).
  */
 
 const COOKIE_NAME = "mshop_session";
@@ -66,6 +70,9 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
+  // Forzamos Node.js runtime para poder usar `node:crypto`.
+  // Edge runtime (default) no resuelve el esquema `node:` en webpack.
+  runtime: "nodejs",
   matcher: [
     // Todas las rutas excepto assets, _next, y la API de health
     "/((?!_next/static|_next/image|favicon.ico|api/health).*)",
