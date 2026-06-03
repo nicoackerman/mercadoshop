@@ -1,4 +1,5 @@
-import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import "server-only";
+import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { pool } from "./pool";
 
 /**
@@ -6,12 +7,16 @@ import { pool } from "./pool";
  * Devuelve `rows` (SELECT) o `ResultSetHeader` (INSERT/UPDATE/DELETE).
  *
  *   const users = await query<UserRow[]>("SELECT * FROM TUsuarioAdmin WHERE cCorreo = ?", [email]);
+ *
+ * Nota: `T` es el tipo de retorno deseado. La conversión interna evita
+ * la fricción de mysql2 con `RowDataPacket.constructor.name`.
  */
-export async function query<
-  T extends RowDataPacket[] | ResultSetHeader = RowDataPacket[],
->(sql: string, params?: ReadonlyArray<unknown>): Promise<T> {
-  const [rows] = await pool.execute<T>(sql, params as unknown[]);
-  return rows;
+export async function query<T = unknown>(
+  sql: string,
+  params?: ReadonlyArray<unknown>
+): Promise<T> {
+  const [rows] = await pool.execute(sql, params as unknown[]);
+  return rows as T;
 }
 
 /**

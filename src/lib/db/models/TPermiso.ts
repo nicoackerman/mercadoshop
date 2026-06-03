@@ -1,3 +1,4 @@
+import "server-only";
 import { query, transaction } from "@/lib/db/query";
 
 /**
@@ -97,7 +98,7 @@ export async function setPermisosForRol(
 ): Promise<void> {
   const desired = new Set(permisoIds);
   await transaction(async (conn) => {
-    const [current] = await conn.query<Array<{ nPermisoFK: number }>>(
+    const [current] = await conn.query(
       `SELECT nPermisoFK FROM TRolPermiso WHERE nRolFK = ?`,
       [rolId]
     );

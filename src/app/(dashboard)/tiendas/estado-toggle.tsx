@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { ESTADOS_TIENDA, type EstadoTienda } from "@/lib/db/models/TTienda";
+import { ESTADOS_TIENDA, type EstadoTienda } from "@/lib/db/shared";
 import { updateEstadoTiendaAction, type TiendaActionState } from "./actions";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, CheckCircle2 } from "lucide-react";

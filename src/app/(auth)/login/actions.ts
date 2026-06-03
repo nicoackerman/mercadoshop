@@ -63,7 +63,7 @@ export async function loginAction(
     return { ok: false, message: "Cuenta inactiva." };
   }
 
-  const ok = await verifyPassword(parsed.data.cContrasena, user.cContrasena);
+  const ok = await verifyPassword(parsed.data.cContrasena, user.cPassword);
   if (!ok) return INVALID;
 
   await setSessionCookie(user.nIdUsuario);

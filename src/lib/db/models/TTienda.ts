@@ -1,18 +1,13 @@
+import "server-only";
 import { query } from "@/lib/db/query";
+import { ESTADOS_TIENDA, type EstadoTienda } from "@/lib/db/shared";
 
 /**
  * Modelo de TTiendas.
  * NO se modifica la estructura de la tabla.
  */
 
-export type EstadoTienda = "Activa" | "Inactiva" | "Suspendida" | "Pendiente";
-
-export const ESTADOS_TIENDA: ReadonlyArray<EstadoTienda> = [
-  "Activa",
-  "Inactiva",
-  "Suspendida",
-  "Pendiente",
-];
+export { ESTADOS_TIENDA, type EstadoTienda };
 
 export type TiendaListItem = {
   nTiendaID: number;

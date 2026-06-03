@@ -1,3 +1,4 @@
+import "server-only";
 import mysql, { type Pool, type PoolOptions } from "mysql2/promise";
 import { env } from "@/lib/env";
 

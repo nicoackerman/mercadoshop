@@ -1,3 +1,4 @@
+import "server-only";
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { query } from "@/lib/db/query";
@@ -101,21 +102,20 @@ export async function getSessionAdmin(): Promise<AdminSession | null> {
   const userId = await readSessionUserId();
   if (userId === null) return null;
 
-  const [user] = await query<
-    Array<{
-      nIdUsuario: number;
-      cNombre: string;
-      cApellido: string;
-      cCorreo: string;
-      cPassword: string;
-      eEstado: "Activo" | "Inactivo" | "Bloqueado";
-    }>
-  >(
+  const rows = await query<Array<{
+    nIdUsuario: number;
+    cNombre: string;
+    cApellido: string;
+    cCorreo: string;
+    cPassword: string;
+    eEstado: "Activo" | "Inactivo" | "Bloqueado";
+  }>>(
     `SELECT nIdUsuario, cNombre, cApellido, cCorreo, cPassword, eEstado
        FROM TUsuarioAdmin
       WHERE nIdUsuario = ?`,
     [userId]
   );
+  const user = rows[0];
 
   // cPassword NO se expone fuera de este módulo.
 

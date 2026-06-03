@@ -1,3 +1,4 @@
+import "server-only";
 import { redirect } from "next/navigation";
 import { getSessionAdmin, type AdminSession } from "./session";
 import type { RoleName } from "./permissions";

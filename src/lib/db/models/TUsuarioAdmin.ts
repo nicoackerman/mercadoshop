@@ -1,3 +1,4 @@
+import "server-only";
 import { query } from "@/lib/db/query";
 import type { RoleName } from "@/lib/auth/permissions";
 

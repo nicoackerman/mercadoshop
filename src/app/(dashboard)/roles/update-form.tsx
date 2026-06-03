@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateRolAction, type RolFormState } from "./actions";
-import type { Rol } from "@/lib/db/models/TRol";
+import type { Rol } from "@/lib/db/shared";
 
 const INITIAL: RolFormState = { ok: false };
 

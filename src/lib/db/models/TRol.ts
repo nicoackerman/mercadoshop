@@ -1,16 +1,14 @@
+import "server-only";
 import { query, transaction } from "@/lib/db/query";
 import type { ResultSetHeader } from "mysql2";
+import type { Rol } from "@/lib/db/shared";
 
 /**
  * Modelo de TRoles.
  * NO se modifica la estructura de la tabla (inmutable).
  */
 
-export type Rol = {
-  nRolID: number;
-  cNombre: string;
-  cDescripcion: string | null;
-};
+export type { Rol };
 
 export type RolConConteos = Rol & {
   nUsuarios: number;
