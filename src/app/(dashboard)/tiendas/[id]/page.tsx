@@ -20,7 +20,6 @@ import { requirePermission } from "@/lib/auth/guards";
 import { P } from "@/lib/auth/permissions";
 import { getSessionAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/utils";
-import { MembresiaForm } from "./membresia-form";
 import { ApproveButton } from "./approve-button";
 
 export const metadata: Metadata = { title: "Detalle de tienda" };
@@ -165,11 +164,9 @@ export default async function TiendaDetallePage({
             </div>
 
             {canUpdate && (
-              <MembresiaForm
-                id={tienda.nTiendaID}
-                nPlanFK={tienda.nPlanFK}
-                fechaVencimiento={fechaVenceStr}
-              />
+              <p className="text-xs text-muted-foreground">
+                Plan y vencimiento se gestionan desde el módulo de membresías.
+              </p>
             )}
 
             {canApprove && tienda.eEstadoTienda === "Pendiente" && (

@@ -1,0 +1,47 @@
+# ======================================================
+# MercadoShop Web — Docker Compose (override de DESARROLLO)
+# ======================================================
+# Levanta la app con `next dev` (HMR, sin build de producción).
+# Más rápido de iterar: no requiere `next build` ni build args.
+#
+# Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile local-db up
+#
+# Para db-tools (phpMyAdmin) añadir --profile tools.
+# ======================================================
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: mercadoshop_web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      NODE_ENV: development
+      # Next dev en 0.0.0.0 para que sea reachable desde el host.
+      HOSTNAME: 0.0.0.0
+    command: sh -c "node scripts/check-db.js && npm run dev"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Hot reload: montamos el código del host dentro del contenedor.
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./next.config.ts:/app/next.config.ts:ro
+      - ./tailwind.config.ts:/app/tailwind.config.ts:ro
+      - ./postcss.config.mjs:/app/postcss.config.mjs:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./scripts:/app/scripts:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - mercadoshop_net

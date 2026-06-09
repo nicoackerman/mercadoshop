@@ -1,0 +1,33 @@
+# ======================================================
+# MercadoShop Web — Dockerfile de DESARROLLO
+# ======================================================
+# Imagen liviana para `next dev` con HMR.
+# No corre `next build` (eso lo hace on-demand el dev server).
+# ======================================================
+
+FROM node:20-alpine
+WORKDIR /app
+
+RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
+    --mount=type=cache,target=/root/.npm,sharing=locked \
+    apk add --no-cache libc6-compat
+
+COPY package.json package-lock.json* ./
+
+# Cache de npm: el primer build descarga, los siguientes son casi instantáneos.
+RUN --mount=type=cache,target=/root/.npm,sharing=locked \
+    if [ -f package-lock.json ]; then \
+      npm ci --no-audit --no-fund --prefer-offline; \
+    else \
+      npm install --no-audit --no-fund --prefer-offline; \
+    fi
+
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    NODE_ENV=development \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+
+EXPOSE 3000
+
+# El comando se sobreescribe desde docker-compose.dev.yml.
+CMD ["npm", "run", "dev"]

@@ -6,7 +6,6 @@ import {
   UserCog,
   ShieldCheck,
   MessageSquare,
-  CreditCard,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -27,12 +26,6 @@ export const NAV_ITEMS: ReadonlyArray<NavItem> = [
   { href: "/roles", label: "Roles", icon: UserCog, moduleCode: "ROLES" },
   { href: "/permisos", label: "Permisos", icon: ShieldCheck, moduleCode: "PERMISOS" },
   { href: "/pqrs", label: "PQRS", icon: MessageSquare, moduleCode: "PQRS" },
-  {
-    href: "/membresias",
-    label: "Membresías",
-    icon: CreditCard,
-    moduleCode: "MEMBRESIAS",
-  },
   {
     href: "/configuracion",
     label: "Configuración",

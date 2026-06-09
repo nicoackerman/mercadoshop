@@ -79,8 +79,8 @@ export async function findTiendas(
 
   const [rows, totalRows] = await Promise.all([
     query<TiendaListItem[]>(
-      `${SELECT_LISTA} ${whereSql} ORDER BY nTiendaID ASC LIMIT ? OFFSET ?`,
-      [...params, pageSize, offset]
+      `${SELECT_LISTA} ${whereSql} ORDER BY nTiendaID ASC LIMIT ${pageSize} OFFSET ${offset}`,
+      params
     ),
     query<Array<{ n: number }>>(
       `SELECT COUNT(*) AS n FROM TTiendas ${whereSql}`,

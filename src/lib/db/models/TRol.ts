@@ -91,18 +91,18 @@ export async function updateRol(
  */
 export async function deleteRol(id: number): Promise<void> {
   await transaction(async (conn) => {
-    const [u] = await conn.query<Array<{ n: number }>>(
+    const [u] = (await conn.query(
       `SELECT COUNT(*) AS n FROM TUsuarioAdminRol WHERE nRolFK = ?`,
       [id]
-    );
-    if ((u as Array<{ n: number }>)[0]!.n > 0) {
+    )) as [Array<{ n: number }>, unknown];
+    if (u[0]!.n > 0) {
       throw new Error("No se puede eliminar: el rol tiene usuarios asignados.");
     }
-    const [p] = await conn.query<Array<{ n: number }>>(
+    const [p] = (await conn.query(
       `SELECT COUNT(*) AS n FROM TRolPermiso WHERE nRolFK = ?`,
       [id]
-    );
-    if ((p as Array<{ n: number }>)[0]!.n > 0) {
+    )) as [Array<{ n: number }>, unknown];
+    if (p[0]!.n > 0) {
       throw new Error(
         "No se puede eliminar: el rol tiene permisos asignados."
       );

@@ -18,7 +18,6 @@ const LABELS: Record<string, string> = {
   roles: "Roles",
   permisos: "Permisos",
   pqrs: "PQRS",
-  membresias: "Membresías",
   configuracion: "Configuración",
 };
 

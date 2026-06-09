@@ -23,12 +23,14 @@
 const path = require("path");
 
 async function loadMysql() {
-  // En el contenedor runner, mysql2 está copiado en ./node_modules/mysql2
-  // En dev local, está en ../node_modules/mysql2
+  // Usamos SIEMPRE `mysql2/promise` (interfaz async/await).
+  // El candidates de paths es para tolerar dev local y el runner de Docker.
   const candidates = [
-    path.join(__dirname, "..", "node_modules", "mysql2"),
-    path.join(process.cwd(), "node_modules", "mysql2"),
-    "mysql2",
+    path.join(__dirname, "..", "node_modules", "mysql2", "promise.js"),
+    path.join(__dirname, "..", "node_modules", "mysql2", "promise"),
+    path.join(process.cwd(), "node_modules", "mysql2", "promise.js"),
+    path.join(process.cwd(), "node_modules", "mysql2", "promise"),
+    "mysql2/promise",
   ];
   let lastErr;
   for (const p of candidates) {
@@ -39,7 +41,7 @@ async function loadMysql() {
     }
   }
   throw new Error(
-    `No se pudo cargar mysql2. Último error: ${lastErr && lastErr.message}`
+    `No se pudo cargar mysql2/promise. Último error: ${lastErr && lastErr.message}`
   );
 }
 

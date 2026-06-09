@@ -648,10 +648,10 @@ INSERT INTO TMunicipio (nDepartamentoFK, cNombre, cCodigoDane) VALUES
 
 -- SUCRE (22) — 26 municipios
 INSERT INTO TMunicipio (nDepartamentoFK, cNombre, cCodigoDane) VALUES
-(22,'Sincelejo','70001'),(22,'Buenavista','70110'),(22,'Caimito','70124'),(22,'Colosó'),
-(22,'Colosó','70204'),(22,'Corozal','70215'),(22,'Coveñas','70221'),(22,'Chalán','70230'),
-(22,'El Roble','70233'),(22,'Galeras','70235'),(22,'Guaranda','70265'),(22,'La Unión','70400'),
-(22,'Los Palmitos','70418'),(22,'Majagual','70429'),(22,'Morroa','70473'),(22,'Ovejas','70508'),
+(22,'Sincelejo','70001'),(22,'Buenavista','70110'),(22,'Caimito','70124'),(22,'Colosó','70204'),
+(22,'Corozal','70215'),(22,'Coveñas','70221'),(22,'Chalán','70230'),(22,'El Roble','70233'),
+(22,'Galeras','70235'),(22,'Guaranda','70265'),(22,'La Unión','70400'),(22,'Los Palmitos','70418'),
+(22,'Majagual','70429'),(22,'Morroa','70473'),(22,'Ovejas','70508'),
 (22,'Palmito','70523'),(22,'Sampués','70530'),(22,'San Benito Abad','70541'),(22,'San Juan de Betulia','70570'),
 (22,'San Marcos','70670'),(22,'San Onofre','70702'),(22,'San Pedro','70708'),(22,'Sincé','70711'),
 (22,'Sucre','70713'),(22,'Tolú','70820'),(22,'Toluviejo','70823');

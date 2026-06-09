@@ -15,7 +15,10 @@ export async function query<T = unknown>(
   sql: string,
   params?: ReadonlyArray<unknown>
 ): Promise<T> {
-  const [rows] = await pool.execute(sql, params as unknown[]);
+  const [rows] = await pool.execute(
+    sql,
+    (params ? [...params] : undefined) as Parameters<typeof pool.execute>[1]
+  );
   return rows as T;
 }
 

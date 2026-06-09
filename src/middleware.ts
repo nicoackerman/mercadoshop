@@ -1,48 +1,74 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createHmac, timingSafeEqual } from "crypto";
 
 /**
- * Middleware (runtime: nodejs).
- * - Verifica la firma de la cookie de sesión (HMAC-SHA256).
+ * Middleware (runtime: edge — default en Next 15).
+ * - Verifica la firma de la cookie de sesión (HMAC-SHA256) usando
+ *   Web Crypto API (`crypto.subtle`) para ser compatible con Edge.
  * - NO consulta la DB (la DB la lee el layout de `(dashboard)` para
  *   enriquecer la sesión con roles y permisos).
  * - Redirige a /login si la cookie falta o la firma es inválida.
  *
  * El secret se inyecta vía variable de entorno. Es seguro porque
  * sólo se usa para verificar firmas; NUNCA se filtra al cliente.
- *
- * NOTA: usamos runtime `nodejs` (no `edge`) para poder importar
- * `node:crypto`. Next.js 15 soporta ambos. Si más adelante quieres
- * edge, refactoriza a Web Crypto API (`crypto.subtle.sign('HMAC', ...)`).
  */
 
 const COOKIE_NAME = "mshop_session";
 
-function sign(value: string, secret: string): string {
-  return createHmac("sha256", secret).update(value).digest("base64url");
+const enc = new TextEncoder();
+
+function base64UrlDecode(input: string): Uint8Array {
+  const pad = input.length % 4 === 0 ? "" : "=".repeat(4 - (input.length % 4));
+  const b64 = input.replace(/-/g, "+").replace(/_/g, "/") + pad;
+  const binary = atob(b64);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
 }
 
-function verifyCookie(raw: string | undefined, secret: string): boolean {
+function base64UrlEncode(bytes: Uint8Array): string {
+  let str = "";
+  for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]!);
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function hmacSha256(secret: string, value: string): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(value));
+  return new Uint8Array(sig);
+}
+
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+async function verifyCookie(raw: string | undefined, secret: string): Promise<boolean> {
   if (!raw) return false;
   const dot = raw.lastIndexOf(".");
   if (dot <= 0) return false;
   const idStr = raw.slice(0, dot);
   const sig = raw.slice(dot + 1);
-  const expected = sign(idStr, secret);
-  const a = Buffer.from(expected);
-  const b = Buffer.from(sig);
-  if (a.length !== b.length) return false;
+  const expected = await hmacSha256(secret, idStr);
+  let provided: Uint8Array;
   try {
-    return timingSafeEqual(a, b);
+    provided = base64UrlDecode(sig);
   } catch {
     return false;
   }
+  return timingSafeEqual(expected, provided);
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
-  // Sólo protegemos rutas que NO son de auth
   const isAuthRoute = pathname === "/login";
   const isPublicApi = pathname.startsWith("/api/health");
 
@@ -57,7 +83,7 @@ export function middleware(req: NextRequest) {
   }
 
   const raw = req.cookies.get(COOKIE_NAME)?.value;
-  const valid = verifyCookie(raw, secret);
+  const valid = await verifyCookie(raw, secret);
 
   if (!valid) {
     const url = req.nextUrl.clone();
@@ -70,11 +96,10 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Forzamos Node.js runtime para poder usar `node:crypto`.
-  // Edge runtime (default) no resuelve el esquema `node:` en webpack.
-  runtime: "nodejs",
   matcher: [
-    // Todas las rutas excepto assets, _next, y la API de health
     "/((?!_next/static|_next/image|favicon.ico|api/health).*)",
   ],
 };
+
+// Mantener referencia para evitar tree-shake accidental
+void base64UrlEncode;
